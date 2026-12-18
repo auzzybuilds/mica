@@ -29,7 +29,7 @@ func TestVersionAndHelp(t *testing.T) {
 		t.Errorf("version: code=%d out=%q err=%q", code, out, errOut)
 	}
 	code, out, _ = runCLI([]string{"help"}, "")
-	if code != 0 || !strings.Contains(out, "mica run <file.mica>") || !strings.Contains(out, "mica play") {
+	if code != 0 || !strings.Contains(out, "mica run") || !strings.Contains(out, "--max-steps") || !strings.Contains(out, "mica play") {
 		t.Errorf("help: code=%d out=%q", code, out)
 	}
 }
@@ -74,6 +74,28 @@ func TestRunErrors(t *testing.T) {
 	}
 	if code, _, errOut := runCLI([]string{"run"}, ""); code != 2 || !strings.Contains(errOut, "usage:") {
 		t.Errorf("run with no file: code=%d err=%q", code, errOut)
+	}
+}
+
+func TestRunMaxStepsFlag(t *testing.T) {
+	loop := writeTemp(t, "loop.mica", "while (true) {}\n")
+	code, _, errOut := runCLI([]string{"run", "--max-steps", "500", loop}, "")
+	if code != 1 || !strings.Contains(errOut, "execution limit exceeded (500 steps)") {
+		t.Errorf("--max-steps: code=%d err=%q", code, errOut)
+	}
+	code, _, errOut = runCLI([]string{"run", "--max-steps=1000", loop}, "")
+	if code != 1 || !strings.Contains(errOut, "execution limit exceeded (1000 steps)") {
+		t.Errorf("--max-steps=: code=%d err=%q", code, errOut)
+	}
+	ok := writeTemp(t, "ok.mica", "let i = 0; while (i < 100) { i = i + 1; } print(i);\n")
+	if code, out, errOut := runCLI([]string{"run", "--max-steps=100000", ok}, ""); code != 0 || out != "100\n" || errOut != "" {
+		t.Errorf("bounded: code=%d out=%q err=%q", code, out, errOut)
+	}
+	if code, _, errOut := runCLI([]string{"run", "--max-steps", "0", ok}, ""); code != 2 || !strings.Contains(errOut, "positive integer") {
+		t.Errorf("bad max steps: code=%d err=%q", code, errOut)
+	}
+	if code, _, errOut := runCLI([]string{"run", "--max-steps"}, ""); code != 2 || !strings.Contains(errOut, "usage:") {
+		t.Errorf("missing max steps value: code=%d err=%q", code, errOut)
 	}
 }
 

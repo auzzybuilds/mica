@@ -189,13 +189,13 @@ func (p *Parser) parseStmt() (ast.Stmt, error) {
 		if err := p.expectSemi("break"); err != nil {
 			return nil, err
 		}
-		return &ast.BreakStmt{spanOf(tok)}, nil
+		return &ast.BreakStmt{Span: spanOf(tok)}, nil
 	case lexer.Continue:
 		tok := p.advance()
 		if err := p.expectSemi("continue"); err != nil {
 			return nil, err
 		}
-		return &ast.ContinueStmt{spanOf(tok)}, nil
+		return &ast.ContinueStmt{Span: spanOf(tok)}, nil
 	case lexer.LBrace:
 		return p.parseBlock()
 	default:

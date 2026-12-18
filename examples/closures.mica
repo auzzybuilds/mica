@@ -1,0 +1,25 @@
+// Closures capture variables by reference and outlive their outer call.
+fn makeCounter(start) {
+  let count = start;
+  return fn() {
+    count = count + 1;
+    return count;
+  };
+}
+
+fn add(a) {
+  return fn(b) { return a + b; };
+}
+
+fn compose(f, g) {
+  return fn(x) { return f(g(x)); };
+}
+
+let counter = makeCounter(10);
+print(counter(), counter(), counter());
+
+let addTen = add(10);
+print(addTen(5), compose(addTen, addTen)(1));
+
+let addThenDouble = compose(fn(x) { return x * 2; }, add(5));
+print(addThenDouble(3));

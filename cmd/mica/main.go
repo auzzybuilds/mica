@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -26,7 +27,7 @@ const version = "1.0.0"
 const usage = `mica — a small scripting language with a bytecode compiler and stack VM
 
 Usage:
-  mica run <file.mica>          Run a script
+  mica run [--max-steps N] <file.mica>  Run a script (default step limit 50,000,000)
   mica repl                     Start an interactive REPL
   mica disasm <file.mica>       Print bytecode for a script
   mica play [--addr host:port]  Start the browser playground (default 127.0.0.1:8090)
@@ -80,15 +81,47 @@ func compileFile(path string, stderr io.Writer) (*engine.Program, bool) {
 }
 
 func cmdRun(args []string, stdout, stderr io.Writer) int {
-	if len(args) != 1 {
-		fmt.Fprintln(stderr, "usage: mica run <file.mica>")
+	maxSteps := 0
+	var files []string
+	for i := 0; i < len(args); i++ {
+		arg := args[i]
+		switch {
+		case arg == "--max-steps" || arg == "-max-steps":
+			if i+1 >= len(args) {
+				fmt.Fprintln(stderr, "usage: mica run [--max-steps N] <file.mica>")
+				return 2
+			}
+			i++
+			n, err := strconv.Atoi(args[i])
+			if err != nil || n <= 0 {
+				fmt.Fprintf(stderr, "mica run: --max-steps must be a positive integer, got %q\n", args[i])
+				return 2
+			}
+			maxSteps = n
+		case strings.HasPrefix(arg, "--max-steps="):
+			raw := strings.TrimPrefix(arg, "--max-steps=")
+			n, err := strconv.Atoi(raw)
+			if err != nil || n <= 0 {
+				fmt.Fprintf(stderr, "mica run: --max-steps must be a positive integer, got %q\n", raw)
+				return 2
+			}
+			maxSteps = n
+		case arg == "--help" || arg == "-h":
+			fmt.Fprintln(stdout, "usage: mica run [--max-steps N] <file.mica>")
+			return 0
+		default:
+			files = append(files, arg)
+		}
+	}
+	if len(files) != 1 {
+		fmt.Fprintln(stderr, "usage: mica run [--max-steps N] <file.mica>")
 		return 2
 	}
-	program, ok := compileFile(args[0], stderr)
+	program, ok := compileFile(files[0], stderr)
 	if !ok {
 		return 1
 	}
-	v := vm.New(vm.Options{Out: stdout})
+	v := vm.New(vm.Options{Out: stdout, MaxSteps: maxSteps})
 	if _, err := program.Run(v); err != nil {
 		fmt.Fprintf(stderr, "mica: %v\n", err)
 		return 1

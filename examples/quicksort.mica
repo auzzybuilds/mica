@@ -1,0 +1,30 @@
+// Quicksort over arrays with a three-way partition.
+fn concat(a, b) {
+  let out = [];
+  for (let x in a) { push(out, x); }
+  for (let x in b) { push(out, x); }
+  return out;
+}
+
+fn quicksort(items) {
+  if (len(items) <= 1) { return items; }
+  let pivot = items[0];
+  let less = [];
+  let equal = [];
+  let more = [];
+  for (let x in items) {
+    if (x < pivot) {
+      push(less, x);
+    } else if (x == pivot) {
+      push(equal, x);
+    } else {
+      push(more, x);
+    }
+  }
+  return concat(concat(quicksort(less), equal), quicksort(more));
+}
+
+print(quicksort([5, 3, 8, 4, 2, 7, 1, 10, 9, 6, 3]));
+print(quicksort([]));
+print(quicksort([42]));
+print(quicksort(["pear", "apple", "orange"]));

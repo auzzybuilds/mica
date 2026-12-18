@@ -1,0 +1,50 @@
+// Word frequency count with maps, string iteration and insertion sort.
+let text = "the quick brown fox jumps over the lazy dog the fox";
+
+fn splitWords(s) {
+  let words = [];
+  let current = "";
+  for (let ch in s) {
+    if (ch == " ") {
+      if (len(current) > 0) {
+        push(words, current);
+        current = "";
+      }
+    } else {
+      current = current + ch;
+    }
+  }
+  if (len(current) > 0) { push(words, current); }
+  return words;
+}
+
+fn sortStrings(items) {
+  let out = [];
+  for (let x in items) {
+    let placed = false;
+    let next = [];
+    for (let y in out) {
+      if (!placed && x < y) {
+        push(next, x);
+        placed = true;
+      }
+      push(next, y);
+    }
+    if (!placed) { push(next, x); }
+    out = next;
+  }
+  return out;
+}
+
+let counts = {};
+for (let word in splitWords(text)) {
+  if (counts[word] == nil) {
+    counts[word] = 1;
+  } else {
+    counts[word] = counts[word] + 1;
+  }
+}
+
+for (let word in sortStrings(keys(counts))) {
+  print(word + ": " + str(counts[word]));
+}

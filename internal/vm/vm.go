@@ -87,9 +87,9 @@ func (e *RuntimeError) Error() string {
 	return b.String()
 }
 
-// Default execution limits.
+// Default execution limits. The playground applies tighter limits of its own.
 const (
-	DefaultMaxSteps  = 5_000_000
+	DefaultMaxSteps  = 50_000_000
 	DefaultMaxDepth  = 512
 	DefaultMaxOutput = 1 << 20
 )
