@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>mica playground — small language, bytecode VM</title>
+  <meta name="description" content="Write and run Mica programs in your browser. Mica is a small scripting language built with a lexer, parser, bytecode compiler and stack VM in Go.">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <a class="logo" href="/" aria-label="mica playground home">m</a>
+      <div class="brand-text">
+        <h1>mica</h1>
+        <p>small scripting language · bytecode compiler + stack VM in Go</p>
+      </div>
+    </div>
+    <nav class="topnav" aria-label="Project links">
+      <a href="https://github.com/auzzybuilds/mica" target="_blank" rel="noreferrer">GitHub <span aria-hidden="true">↗</span></a>
+      <a href="https://github.com/auzzybuilds/mica/blob/main/docs/LANGUAGE.md" target="_blank" rel="noreferrer">Language guide <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="panel editor-panel" aria-label="Code editor">
+      <div class="panel-head">
+        <div class="file-tab"><span class="dot" aria-hidden="true"></span> main.mica</div>
+        <div class="toolbar">
+          <label class="sr-only" for="examples">Load an example</label>
+          <select id="examples" aria-label="Load an example"></select>
+          <button id="clear" class="btn ghost" type="button">Clear</button>
+          <button id="run" class="btn primary" type="button">
+            <span class="play" aria-hidden="true">▶</span> Run <kbd>Ctrl ↵</kbd>
+          </button>
+        </div>
+      </div>
+      <div class="editor">
+        <div class="gutter" id="gutter" aria-hidden="true">1</div>
+        <textarea id="code" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="Mica source code"></textarea>
+      </div>
+    </section>
+
+    <section class="panel output-panel" aria-label="Program output">
+      <div class="panel-head">
+        <div class="file-tab"><span class="dot out" aria-hidden="true"></span> output</div>
+        <div class="status" id="status" data-state="idle" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">Ready</span>
+        </div>
+      </div>
+      <pre class="terminal" id="output" aria-live="polite"><span class="hint">Press Run or Ctrl+Enter to execute main.mica.</span></pre>
+      <div class="metrics" aria-label="Execution metrics">
+        <div class="metric">
+          <span class="metric-label">steps</span>
+          <span class="metric-value" id="steps">0</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">time</span>
+          <span class="metric-value" id="time">0 ms</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">limits</span>
+          <span class="metric-value">2M steps · 64 KiB output · 2 s</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>mica v1.0.0 · MIT License · <a href="https://github.com/auzzybuilds/mica" target="_blank" rel="noreferrer">github.com/auzzybuilds/mica</a></p>
+    <p>Scripts run in a bounded stack VM with no filesystem or network access.</p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>
