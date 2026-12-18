@@ -1,0 +1,16 @@
+# Build output
+/bin/
+/dist/
+/mica
+*.exe
+*.test
+*.out
+
+# Coverage
+coverage.txt
+coverage.html
+
+# Editor and OS files
+.DS_Store
+.idea/
+.vscode/
