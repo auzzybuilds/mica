@@ -55,6 +55,22 @@ type compiler struct {
 
 // Compile lowers a parsed program into a top-level function prototype.
 func Compile(prog *ast.Program) (*bytecode.FunctionProto, error) {
+	return compileProgram(prog, nil, false)
+}
+
+// CompileWithGlobals is like Compile but treats the given names as globals
+// that already exist, which lets a REPL add to a persistent VM.
+func CompileWithGlobals(prog *ast.Program, existing []string) (*bytecode.FunctionProto, error) {
+	return compileProgram(prog, existing, false)
+}
+
+// CompileInteractive is like CompileWithGlobals but returns the value of a
+// trailing expression statement, so a REPL can echo it.
+func CompileInteractive(prog *ast.Program, existing []string) (*bytecode.FunctionProto, error) {
+	return compileProgram(prog, existing, true)
+}
+
+func compileProgram(prog *ast.Program, existing []string, echoLast bool) (*bytecode.FunctionProto, error) {
 	builtins := map[string]bool{}
 	globals := map[string]bool{}
 	defined := map[string]bool{}
@@ -62,6 +78,9 @@ func Compile(prog *ast.Program) (*bytecode.FunctionProto, error) {
 		builtins[name] = true
 		globals[name] = true
 		defined[name] = true
+	}
+	for _, name := range existing {
+		globals[name] = true
 	}
 	// Hoist top-level declaration names so functions can refer to globals
 	// that are declared later in the file.
@@ -79,7 +98,16 @@ func Compile(prog *ast.Program) (*bytecode.FunctionProto, error) {
 		defined:  defined,
 		builtins: builtins,
 	}
-	for _, stmt := range prog.Stmts {
+	for i, stmt := range prog.Stmts {
+		if echoLast && i == len(prog.Stmts)-1 {
+			if es, ok := stmt.(*ast.ExprStmt); ok {
+				if err := c.compileExpr(es.Expr); err != nil {
+					return nil, err
+				}
+				c.emit(bytecode.OpReturn, 0, es.Line)
+				continue
+			}
+		}
 		if err := c.compileStmt(stmt); err != nil {
 			return nil, err
 		}
@@ -459,9 +487,9 @@ func (c *compiler) compileForIn(s *ast.ForInStmt) error {
 		return err
 	}
 	loopStart := len(c.fn.Code)
+	c.emit(bytecode.OpGetLocal, idxSlot, s.Line)
 	c.emit(bytecode.OpGetLocal, iterSlot, s.Line)
 	c.emit(bytecode.OpLen, 0, s.Line)
-	c.emit(bytecode.OpGetLocal, idxSlot, s.Line)
 	c.emit(bytecode.OpLess, 0, s.Line)
 	jumpExit := c.emit(bytecode.OpJumpIfFalse, -1, s.Line)
 
