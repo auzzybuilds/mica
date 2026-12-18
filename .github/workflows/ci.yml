@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Format, vet, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Check formatting
+        run: |
+          unformatted="$(gofmt -l .)"
+          if [ -n "$unformatted" ]; then
+            echo "These files need gofmt:"
+            echo "$unformatted"
+            exit 1
+          fi
+      - name: Vet
+        run: go vet ./...
+      - name: Test with race detector
+        run: go test -race -count=1 ./...
+      - name: Build
+        run: go build ./...
+      - name: Benchmark smoke test
+        run: go test -run '^$' -bench=. -benchtime=1x ./internal/engine/
+
+  docker:
+    name: Docker build and smoke test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate Compose file
+        run: docker compose config --quiet
+      - name: Build image
+        run: docker build -t mica:ci .
+      - name: Run container and smoke test
+        run: |
+          set -euo pipefail
+          docker run -d --name mica-smoke -p 127.0.0.1:8090:8090 mica:ci
+          ready=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8090/healthz >/dev/null 2>&1; then
+              ready=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Container did not become ready"
+            docker logs mica-smoke
+            exit 1
+          fi
+          curl -fsS http://127.0.0.1:8090/healthz | grep -q '"status":"ok"'
+          curl -fsS http://127.0.0.1:8090/ | grep -q 'mica playground'
+          curl -fsS -X POST http://127.0.0.1:8090/api/run \
+            -H 'Content-Type: application/json' \
+            -d '{"code":"print(21 * 2);"}' | grep -q '"ok":true'
+          echo "Container smoke test passed: health, page, /api/run"
+      - name: Container logs on failure
+        if: failure()
+        run: docker logs mica-smoke || true
+      - name: Stop container
+        if: always()
+        run: docker rm -f mica-smoke || true

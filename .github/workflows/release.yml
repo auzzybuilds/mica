@@ -1,0 +1,71 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (for example v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Test
+        run: go test -race -count=1 ./...
+      - name: Build binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          case "$TAG" in
+            v*) ;;
+            *) echo "Tag must start with v"; exit 1 ;;
+          esac
+          mkdir -p dist
+          for os in linux darwin windows; do
+            for arch in amd64 arm64; do
+              ext=""
+              [ "$os" = "windows" ] && ext=".exe"
+              dir="dist/mica_${TAG}_${os}_${arch}"
+              mkdir -p "$dir"
+              CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags="-s -w" -o "${dir}/mica${ext}" ./cmd/mica
+              if [ "$os" = "windows" ]; then
+                (cd "$dir" && zip -q "../mica_${TAG}_${os}_${arch}.zip" "mica${ext}")
+              else
+                tar -czf "dist/mica_${TAG}_${os}_${arch}.tar.gz" -C "$dir" "mica"
+              fi
+              rm -rf "$dir"
+            done
+          done
+          (cd dist && sha256sum mica_*.tar.gz mica_*.zip > checksums.txt)
+          ls -lh dist
+      - name: Publish GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f ref="refs/tags/$TAG" -f sha="$GITHUB_SHA" >/dev/null
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "mica $TAG" --generate-notes
+          fi

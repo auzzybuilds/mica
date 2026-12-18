@@ -1,0 +1,19 @@
+services:
+  playground:
+    build: .
+    image: mica:local
+    command: ["play", "--addr", "0.0.0.0:8090"]
+    ports:
+      - "8090:8090"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 3s
+    restart: unless-stopped
