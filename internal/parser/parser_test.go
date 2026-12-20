@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/auzzybuilds/mica/internal/ast"
+	"github.com/verkstaddev/mica/internal/ast"
 )
 
 func parseProgram(t *testing.T, src string) *ast.Program {

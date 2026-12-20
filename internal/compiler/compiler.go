@@ -4,8 +4,8 @@ package compiler
 import (
 	"fmt"
 
-	"github.com/auzzybuilds/mica/internal/ast"
-	"github.com/auzzybuilds/mica/internal/bytecode"
+	"github.com/verkstaddev/mica/internal/ast"
+	"github.com/verkstaddev/mica/internal/bytecode"
 )
 
 // BuiltinNames lists the global functions provided by the VM.

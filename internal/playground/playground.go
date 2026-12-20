@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/auzzybuilds/mica/internal/engine"
-	"github.com/auzzybuilds/mica/internal/vm"
+	"github.com/verkstaddev/mica/internal/engine"
+	"github.com/verkstaddev/mica/internal/vm"
 )
 
 //go:embed web

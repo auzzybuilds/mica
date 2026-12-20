@@ -5,10 +5,10 @@ package engine
 import (
 	"bytes"
 
-	"github.com/auzzybuilds/mica/internal/bytecode"
-	"github.com/auzzybuilds/mica/internal/compiler"
-	"github.com/auzzybuilds/mica/internal/parser"
-	"github.com/auzzybuilds/mica/internal/vm"
+	"github.com/verkstaddev/mica/internal/bytecode"
+	"github.com/verkstaddev/mica/internal/compiler"
+	"github.com/verkstaddev/mica/internal/parser"
+	"github.com/verkstaddev/mica/internal/vm"
 )
 
 // Program is a compiled Mica script.

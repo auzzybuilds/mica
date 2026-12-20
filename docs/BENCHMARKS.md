@@ -16,14 +16,14 @@ Each benchmark compiles the program once, then for each iteration creates a fres
 ```text
 goos: linux
 goarch: amd64
-pkg: github.com/auzzybuilds/mica/internal/engine
+pkg: github.com/verkstaddev/mica/internal/engine
 cpu: AMD Ryzen 7 3800X 8-Core Processor
 BenchmarkFib25-2                  14      80945852 ns/op        16143693 B/op    1531758 allocs/op
 BenchmarkLoopSum1M-2               3     385533380 ns/op        32001506 B/op    4000021 allocs/op
 BenchmarkClosureCalls100K-2       31      32758104 ns/op         4001576 B/op     500025 allocs/op
 BenchmarkFib20-2                 160       8126968 ns/op         1460317 B/op     138134 allocs/op
 PASS
-ok      github.com/auzzybuilds/mica/internal/engine  6.526s
+ok      github.com/verkstaddev/mica/internal/engine  6.526s
 ```
 
 ## Summary

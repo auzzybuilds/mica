@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/auzzybuilds/mica/internal/bytecode"
-	"github.com/auzzybuilds/mica/internal/parser"
+	"github.com/verkstaddev/mica/internal/bytecode"
+	"github.com/verkstaddev/mica/internal/parser"
 )
 
 func compileSource(t *testing.T, src string) *bytecode.FunctionProto {

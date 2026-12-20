@@ -4,8 +4,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/auzzybuilds/mica/internal/engine"
-	"github.com/auzzybuilds/mica/internal/vm"
+	"github.com/verkstaddev/mica/internal/engine"
+	"github.com/verkstaddev/mica/internal/vm"
 )
 
 func run(t *testing.T, src string) string {

@@ -10,7 +10,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/auzzybuilds/mica/internal/bytecode"
+	"github.com/verkstaddev/mica/internal/bytecode"
 )
 
 // Value is any Mica runtime value: nil, bool, float64, string, *Array, *Map,

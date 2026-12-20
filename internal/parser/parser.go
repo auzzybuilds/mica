@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strconv"
 
-	"github.com/auzzybuilds/mica/internal/ast"
-	"github.com/auzzybuilds/mica/internal/lexer"
+	"github.com/verkstaddev/mica/internal/ast"
+	"github.com/verkstaddev/mica/internal/lexer"
 )
 
 // Error is a syntax error with a source position.

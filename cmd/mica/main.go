@@ -17,9 +17,9 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/auzzybuilds/mica/internal/engine"
-	"github.com/auzzybuilds/mica/internal/playground"
-	"github.com/auzzybuilds/mica/internal/vm"
+	"github.com/verkstaddev/mica/internal/engine"
+	"github.com/verkstaddev/mica/internal/playground"
+	"github.com/verkstaddev/mica/internal/vm"
 )
 
 const version = "1.0.0"
